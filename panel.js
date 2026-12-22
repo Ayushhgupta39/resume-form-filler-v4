@@ -65,6 +65,9 @@ async function docxText(buf) {
 
 async function run(func, args = [], frameId) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  // Tell the worker this tab is in use, so the edit observer is restored after the
+  // form navigates to its next page.
+  chrome.runtime.sendMessage({ type: "ff:active", tabId: tab.id }).catch(() => {});
   const target = frameId === undefined ? { tabId: tab.id, allFrames: true } : { tabId: tab.id, frameIds: [frameId] };
   await chrome.scripting.executeScript({ target, files: ["content.js"] });
   return chrome.scripting.executeScript({ target, func, args });

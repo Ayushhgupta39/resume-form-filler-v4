@@ -14,7 +14,8 @@ const stubChrome = () => ({
     onChanged: { addListener() {} },
   },
   runtime: { sendMessage: async () => ({}), onMessage: { addListener() {} } },
-  tabs: { query: async () => [{ id: 1 }] },
+  tabs: { query: async () => [{ id: 1 }], onRemoved: { addListener() {} } },
+  webNavigation: { onCompleted: { addListener() {} } },
   scripting: { executeScript: async () => [] },
 });
 

@@ -247,7 +247,15 @@ if (!window.__ff) window.__ff = (() => {
     : el.type === "checkbox" ? (el.checked ? "Yes" : "No")
     : clean(el.value);
 
+  // Never record a secret, whatever the field claims to be. scan() skips password
+  // inputs, but this path is driven by the user typing, so it needs its own guard.
+  const SECRET = /password|passcode|\bpin\b|\botp\b|security code|secret|card number|cvv|cvc|ssn|social security|account number|sort code|routing/i;
+  const isSecret = el =>
+    el.type === "password" || /current-password|new-password|cc-|one-time-code/.test(el.autocomplete || "") ||
+    SECRET.test(`${el.name} ${el.id} ${el.getAttribute("aria-label") || ""} ${el.placeholder || ""}`);
+
   function report(el) {
+    if (!el.isConnected || isSecret(el)) return;
     const value = valueOf(el);
     if (!value || value.length > 2000) return;
     if (Date.now() < suppressUntil) return;         // our own write, still settling
@@ -255,7 +263,7 @@ if (!window.__ff) window.__ff = (() => {
     const id = ids.get(el);
     const f = { id, type: el.isContentEditable ? "richtext" : (el.type || el.tagName.toLowerCase()),
       label: clean([groupLabel(el), label(el)].filter(Boolean).join(" - ")), value, url: location.href };
-    if (!f.label) return;                            // nothing to key an answer on
+    if (!f.label || SECRET.test(f.label)) return;    // nothing safe to key an answer on
     try { chrome.runtime.sendMessage({ type: "ff:observed", field: f }); } catch {}
   }
   const schedule = el => {
@@ -322,3 +330,9 @@ if (!window.__ff) window.__ff = (() => {
   }
   return { scan, fill, adders, add, save, watch, expand };
 })();
+
+// Watch from the moment the script lands, so a multi-page form keeps capturing
+// edits after each navigation wipes this script. The extension only injects into
+// tabs you have actually run it on, so this does not observe your general
+// browsing. watch() is idempotent; the re-injection on each run() is harmless.
+window.__ff.watch();

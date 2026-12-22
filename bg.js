@@ -34,6 +34,11 @@ async function remember(field) {
   await chrome.storage.local.set({ answers, answersVersion: 2 });
 }
 
+// Tabs the user has actually run a fill on. A multi-page application navigates
+// between pages, which wipes the injected script, so the observer is re-armed on
+// those tabs only -- never on general browsing.
+const active = new Set();
+
 chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   if (msg?.type === "ff:observed") {
     remember({ ...msg.field, url: msg.field.url || sender.tab?.url })
@@ -41,4 +46,19 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
       .catch(e => respond({ ok: false, error: e.message }));
     return true; // keep the port open for the async reply
   }
+  if (msg?.type === "ff:active" && msg.tabId != null) { active.add(msg.tabId); respond({ ok: true }); }
+});
+
+chrome.tabs?.onRemoved.addListener(id => active.delete(id));
+
+// Re-inject after the form moves to its next page, so answers typed there are
+// still captured without waiting for another fill.
+chrome.webNavigation?.onCompleted.addListener(async details => {
+  if (!active.has(details.tabId)) return;
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: details.tabId, frameIds: [details.frameId] },
+      files: ["content.js"],
+    });
+  } catch {} // the tab may have closed, or be a page we cannot inject into
 });

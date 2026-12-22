@@ -93,5 +93,27 @@ ok(C.isStale(old) === true, "old salary is stale");
 ok(C.isStale({ key: "email", updated: Date.now() - 200 * 864e5 }) === false, "email never goes stale");
 ok(C.isStale({ key: "salary_expected", updated: Date.now() }) === false, "fresh salary is not stale");
 
+
+// --- Secret redaction in the page observer (content.js) --------------------
+// The observer is driven by the user typing, so it needs its own guard: scan()
+// skips type=password, but someone can type a passcode into a text input too.
+console.log("Secret redaction:");
+// Read the live pattern out of content.js rather than copying it, so this test
+// cannot silently pass against a stale duplicate.
+const contentSrc = require("fs").readFileSync(require("path").join(__dirname, "..", "content.js"), "utf8");
+const SECRET = (() => {
+  const m = /const SECRET = (\/.*\/i);/.exec(contentSrc);
+  if (!m) { console.log("  FAIL could not find SECRET pattern in content.js"); fail++; return /$^/; }
+  return eval(m[1]);
+})();
+for (const bad of ["Password", "Confirm password", "Passcode", "PIN", "OTP",
+                   "Security code", "Card number", "CVV", "SSN",
+                   "Social Security Number", "Account number", "Sort code"]) {
+  ok(SECRET.test(bad), `blocks "${bad}"`);
+}
+for (const fine of ["Email", "Notice period", "Expected salary", "LinkedIn",
+                    "Why do you want to work here?", "Pinterest profile"]) {
+  ok(!SECRET.test(fine), `allows "${fine}"`);
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
