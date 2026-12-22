@@ -10,8 +10,11 @@ select{width:100%;padding:7px;font:inherit}
 #log{white-space:pre-wrap;margin-top:12px}
 #spend{margin-top:8px;opacity:.65;font-size:12px}
 #have{margin-top:6px;opacity:.65;font-size:12px}
+#keynote{margin-top:6px;opacity:.65;font-size:12px;line-height:1.4}
+#forgetResume,#forgetKey{background:none;color:inherit;border:1px solid currentColor;opacity:.7;margin-top:8px}
 </style>
 <label for="key">Anthropic API key</label><input id="key" type="password">
+<div id="keynote">Stored unencrypted in this browser profile, and sent only to api.anthropic.com. Use a key with a spend limit.</div>
 <label for="resume">Resume (PDF or DOCX)</label><input id="resume" type="file" accept=".pdf,.docx">
 <div id="have"></div>
 <label for="extra">Details not in your resume</label>
@@ -24,4 +27,7 @@ select{width:100%;padding:7px;font:inherit}
 <div id="spend"></div>
 <form id="ask" hidden><div id="qs"></div><details id="review"><summary>Correct filled answers</summary><div id="done"></div></details><button>Apply and save</button></form>
 <button id="forget">Forget saved answers</button>
+<button id="forgetResume">Clear cached resume</button>
+<button id="forgetKey">Delete API key</button>
+<script src="canon.js"></script>
 <script src="panel.js"></script>

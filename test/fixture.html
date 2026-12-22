@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Form Filler Test Fixture</title>
+<style>
+  body { font: 15px system-ui; max-width: 700px; margin: 24px auto; padding: 0 16px; }
+  fieldset { margin: 16px 0; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: 6px; font: inherit; box-sizing: border-box; }
+  .faded { opacity: 0; }
+  .grid td { padding: 6px; }
+  .after input { width: auto; }
+</style>
+
+<h1>Form Filler Test Fixture</h1>
+<p>Every field here reproduces a case the scanner used to miss. Open the side panel and
+hit <em>Fill this page</em>; the log should report finding all of them.</p>
+
+<form onsubmit="event.preventDefault(); alert('SUBMIT FIRED — the extension must never cause this.')">
+
+<fieldset>
+  <legend>1. Ordinary labelled fields (baseline)</legend>
+  <label for="e">Email</label><input id="e" type="email">
+  <label for="p">Phone</label><input id="p" type="tel">
+</fieldset>
+
+<fieldset>
+  <legend>2. type=search autocomplete (Workday/Greenhouse style)</legend>
+  <label for="loc">Location</label>
+  <input id="loc" type="search" role="combobox" aria-haspopup="listbox" placeholder="Start typing a city">
+</fieldset>
+
+<fieldset>
+  <legend>3. Label AFTER the input (radio group)</legend>
+  <div role="radiogroup" aria-label="Are you legally authorized to work in the United States?">
+    <div class="after"><input type="radio" name="auth" id="a1"><span>Yes</span></div>
+    <div class="after"><input type="radio" name="auth" id="a2"><span>No</span></div>
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>4. Collapsed accordion (aria-expanded)</legend>
+  <button type="button" aria-expanded="false" onclick="
+    this.setAttribute('aria-expanded','true');
+    document.getElementById('acc').hidden = false;">Work authorization details</button>
+  <div id="acc" hidden>
+    <label for="visa">What is your current visa status?</label>
+    <input id="visa">
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>5. &lt;details&gt; disclosure</legend>
+  <details>
+    <summary>Compensation</summary>
+    <label for="sal">Expected salary</label><input id="sal">
+    <label for="cur">Current salary</label><input id="cur">
+  </details>
+</fieldset>
+
+<fieldset>
+  <legend>6. opacity:0 wrapper (hidden — must NOT be filled)</legend>
+  <div class="faded"><label for="hid">Hidden honeypot</label><input id="hid"></div>
+</fieldset>
+
+<fieldset>
+  <legend>7. Table/grid layout, label in the column header</legend>
+  <table class="grid">
+    <thead><tr><th>Institution</th><th>Degree</th></tr></thead>
+    <tbody><tr><td><input id="inst"></td><td><input id="deg"></td></tr></tbody>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>8. Unlabelled input (must be surfaced, not dropped)</legend>
+  <input id="mystery" name="f_8a3c91">
+</fieldset>
+
+<fieldset>
+  <legend>9. Duplicate labels (must stay separate questions)</legend>
+  <label for="c1">Company</label><input id="c1">
+  <label for="c2">Company</label><input id="c2">
+</fieldset>
+
+<fieldset>
+  <legend>10. Checkbox group (needs the group question, not a bare boolean)</legend>
+  <div role="group" aria-label="Which languages do you speak?">
+    <label><input type="checkbox" name="lang" value="es"> Spanish</label>
+    <label><input type="checkbox" name="lang" value="fr"> French</label>
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>11. Free-text</legend>
+  <label for="why">Why do you want to work here?</label><textarea id="why" rows="3"></textarea>
+  <label for="notice">What is your notice period?</label><input id="notice">
+</fieldset>
+
+<button type="submit">Submit application</button>
+</form>
+
+<script>
+  // Count what a correct scan should find (excludes the opacity:0 honeypot).
+  addEventListener("load", () => console.log("fixture ready"));
+</script>
