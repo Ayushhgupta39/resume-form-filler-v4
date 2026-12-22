@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Resume Form Filler",
+  "version": "1.0",
+  "description": "Fills job application forms from your resume. Never submits.",
+  "permissions": ["sidePanel", "scripting", "storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "bg.js" },
+  "action": { "default_title": "Open form filler" },
+  "side_panel": { "default_path": "panel.html" }
+}
